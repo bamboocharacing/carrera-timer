@@ -97,9 +97,9 @@ public static class Hotkey
 
     private static void Click(Button button)
     {
-        if (button.Command is not { } command)
-            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
-        else if (command.CanExecute(button.CommandParameter))
+        // Same order as a real click: first the event, then the command.
+        button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (button.Command is { } command && command.CanExecute(button.CommandParameter))
             command.Execute(button.CommandParameter);
     }
 }

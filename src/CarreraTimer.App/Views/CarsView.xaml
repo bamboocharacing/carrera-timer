@@ -11,14 +11,14 @@
         <Border Style="{StaticResource Card}" Margin="0,0,16,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="{l:Loc Cars}" Style="{StaticResource Heading}" />
-                <Button DockPanel.Dock="Bottom" Content="{l:Loc New}" Command="{Binding NewCommand}" app:Hotkey.Gesture="F7" Margin="0,12,0,0" />
+                <Button DockPanel.Dock="Top" Content="{l:Loc New}" Command="{Binding NewCommand}" Click="OnNew" app:Hotkey.Gesture="F7" Margin="0,0,0,12" />
                 <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DisplayMemberPath="Name" />
             </DockPanel>
         </Border>
         <Border Grid.Column="1" Style="{StaticResource Card}">
             <StackPanel MaxWidth="520" HorizontalAlignment="Left" Width="520">
                 <TextBlock Text="{l:Loc Name}" Style="{StaticResource Label}" Margin="0,0,0,4" />
-                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" />
+                <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" />
                 <TextBlock Text="{l:Loc Scale}" Style="{StaticResource Label}" />
                 <ComboBox ItemsSource="{Binding Scales}" SelectedItem="{Binding Scale}" ItemStringFormat="1:{0}" MinWidth="120" HorizontalAlignment="Left" />
                 <StackPanel Orientation="Horizontal" Margin="0,24,0,12">
