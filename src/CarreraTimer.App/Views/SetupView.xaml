@@ -3,152 +3,151 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CarreraTimer.App.Localization"
              xmlns:app="clr-namespace:CarreraTimer.App">
-    <Grid Margin="20">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="320" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="290" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <DockPanel>
+        <Border Style="{StaticResource Toolbar}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:Loc OpenTiming}" Command="{Binding OpenTimingCommand}" app:Hotkey.Gesture="F9"
+                        Style="{StaticResource AccentButtonStyle}" />
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Message}" />
+            </DockPanel>
+        </Border>
+        <Grid Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="290" />
+            </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Card}" Margin="0,0,16,0">
-            <StackPanel>
-                <TextBlock Text="{l:Loc Session}" Style="{StaticResource Heading}" />
-                <TextBlock Text="{l:Loc Track}" Style="{StaticResource Label}" />
-                <ComboBox ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" DisplayMemberPath="Name" />
-                <TextBlock Text="{l:Loc Mode}" Style="{StaticResource Label}" />
-                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=SessionMode}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+            <Border Style="{StaticResource Card}" Margin="0,0,16,0">
                 <StackPanel>
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsRace}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <CheckBox Content="{l:Loc UseTimeLimit}" IsChecked="{Binding HasTimeLimit}" Margin="0,16,0,0" />
-                    <StackPanel Visibility="{Binding HasTimeLimit, Converter={StaticResource Visible}}">
-                        <TextBlock Text="{l:Loc TimeLimit}" Style="{StaticResource Label}" />
-                        <TextBox Text="{Binding TimeLimit, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{l:Loc Session}" Style="{StaticResource Heading}" />
+                    <TextBlock Text="{l:Loc Track}" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" DisplayMemberPath="Name" />
+                    <TextBlock Text="{l:Loc Mode}" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=SessionMode}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRace}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <CheckBox Content="{l:Loc UseTimeLimit}" IsChecked="{Binding HasTimeLimit}" Margin="0,16,0,0" />
+                        <StackPanel Visibility="{Binding HasTimeLimit, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{l:Loc TimeLimit}" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding TimeLimit, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding IsRace, Converter={StaticResource Visible}}">
+                        <TextBlock Text="{l:Loc Laps}" Style="{StaticResource Label}" />
+                        <TextBox Text="{Binding LapCount, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox IsChecked="{Binding UseQualifyingOrder}" Margin="0,16,0,0"
+                                  Visibility="{Binding CanUseQualifyingOrder, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{l:Loc UseQualifyingOrder}" TextWrapping="Wrap" />
+                        </CheckBox>
                     </StackPanel>
                 </StackPanel>
-                <StackPanel Visibility="{Binding IsRace, Converter={StaticResource Visible}}">
-                    <TextBlock Text="{l:Loc Laps}" Style="{StaticResource Label}" />
-                    <TextBox Text="{Binding LapCount, UpdateSourceTrigger=PropertyChanged}" />
-                    <CheckBox IsChecked="{Binding UseQualifyingOrder}" Margin="0,16,0,0"
-                              Visibility="{Binding CanUseQualifyingOrder, Converter={StaticResource Visible}}">
-                        <TextBlock Text="{l:Loc UseQualifyingOrder}" TextWrapping="Wrap" />
-                    </CheckBox>
-                </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
 
-        <Border Grid.Column="1" Style="{StaticResource Card}">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{l:Loc Participants}" Style="{StaticResource Heading}" />
-                <TextBlock DockPanel.Dock="Top" Text="{l:Loc SetupHint}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Participants.Count}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Participants}" AlternationCount="100">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8,12,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Text="{Binding Player.Name}" FontSize="20" FontWeight="SemiBold"
-                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Cars}" SelectedItem="{Binding Car}"
-                                                  DisplayMemberPath="Name" Margin="0,0,10,0" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="{l:Loc Car}" ToolTip="{l:Loc Car}" />
-                                        <ComboBox Grid.Column="2" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}"
-                                                  ItemTemplate="{StaticResource ColorTemplate}" Margin="0,0,10,0" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="{l:Loc Controller}" ToolTip="{l:Loc Controller}" />
-                                        <Button Grid.Column="3" Content="{l:Loc Remove}"
-                                                app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Alt+}" CommandParameter="{Binding}"
-                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc Participants}" Style="{StaticResource Heading}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc SetupHint}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Participants.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Participants}" AlternationCount="100">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8,12,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="{Binding Player.Name}" FontSize="20" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Cars}" SelectedItem="{Binding Car}"
+                                                      DisplayMemberPath="Name" Margin="0,0,10,0" HorizontalAlignment="Stretch"
+                                                      AutomationProperties.Name="{l:Loc Car}" ToolTip="{l:Loc Car}" />
+                                            <ComboBox Grid.Column="2" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}"
+                                                      ItemTemplate="{StaticResource ColorTemplate}" Margin="0,0,10,0" HorizontalAlignment="Stretch"
+                                                      AutomationProperties.Name="{l:Loc Controller}" ToolTip="{l:Loc Controller}" />
+                                            <Button Grid.Column="3" Content="{l:Loc Remove}"
+                                                    app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Alt+}" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                                        <DockPanel Grid.Row="1" Margin="0,8,16,0">
-                                            <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
-                                                <Run Text="{l:Loc Speed}" /> <Run Text="{Binding Speed, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
-                                            </TextBlock>
-                                            <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Speed}"
-                                                    AutomationProperties.Name="{l:Loc Speed}" />
-                                        </DockPanel>
-                                        <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,8,16,0">
-                                            <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
-                                                <Run Text="{l:Loc Brake}" /> <Run Text="{Binding Brake, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
-                                            </TextBlock>
-                                            <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Brake}"
-                                                    AutomationProperties.Name="{l:Loc Brake}" />
-                                        </DockPanel>
-                                        <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,8,16,0">
-                                            <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
-                                                <Run Text="{l:Loc Fuel}" /> <Run Text="{Binding Fuel, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
-                                            </TextBlock>
-                                            <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Fuel}"
-                                                    AutomationProperties.Name="{l:Loc Fuel}" />
-                                        </DockPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
+                                            <DockPanel Grid.Row="1" Margin="0,8,16,0">
+                                                <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
+                                                    <Run Text="{l:Loc Speed}" /> <Run Text="{Binding Speed, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                                                </TextBlock>
+                                                <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Speed}"
+                                                        AutomationProperties.Name="{l:Loc Speed}" />
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,8,16,0">
+                                                <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
+                                                    <Run Text="{l:Loc Brake}" /> <Run Text="{Binding Brake, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                                                </TextBlock>
+                                                <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Brake}"
+                                                        AutomationProperties.Name="{l:Loc Brake}" />
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,8,16,0">
+                                                <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource MutedBrush}">
+                                                    <Run Text="{l:Loc Fuel}" /> <Run Text="{Binding Fuel, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                                                </TextBlock>
+                                                <Slider Maximum="15" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" Value="{Binding Fuel}"
+                                                        AutomationProperties.Name="{l:Loc Fuel}" />
+                                            </DockPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
 
-        <Border Grid.Column="2" Style="{StaticResource Card}" Margin="16,0,0,0">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{l:Loc AddPlayer}" Style="{StaticResource Heading}" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding AvailablePlayers}" AlternationCount="100">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Content="{Binding Name}"
-                                        app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Ctrl+}" CommandParameter="{Binding}" Margin="0,0,0,8"
-                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0">
-            <Button DockPanel.Dock="Right" Content="{l:Loc OpenTiming}" Command="{Binding OpenTimingCommand}" app:Hotkey.Gesture="F9"
-                    Style="{StaticResource AccentButtonStyle}" FontSize="20" Padding="28,10" />
-            <TextBlock Text="{Binding Message}" Style="{StaticResource Message}" />
-        </DockPanel>
-    </Grid>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="16,0,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc AddPlayer}" Style="{StaticResource Heading}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding AvailablePlayers}" AlternationCount="100">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Name}"
+                                            app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Ctrl+}" CommandParameter="{Binding}" Margin="0,0,0,8"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
 </UserControl>

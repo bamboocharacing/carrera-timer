@@ -3,34 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CarreraTimer.App.Localization"
              xmlns:app="clr-namespace:CarreraTimer.App">
-    <DockPanel Margin="20">
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,16,0,0">
-            <Button Content="{l:Loc DeleteRecord}" Command="{Binding DeleteCommand}" app:Hotkey.Gesture="F9" Margin="0,0,8,0" />
-            <Button Content="{l:Loc DeleteAllRecords}" Command="{Binding DeleteAllCommand}" app:Hotkey.Gesture="Shift+F9" />
-        </StackPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
-            <TextBlock Text="{l:Loc Track}" VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ComboBox ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" DisplayMemberPath="Name" MinWidth="260" />
-            <TextBlock Text="{l:Loc SimulatedRecordsHint}" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="16,0,0,0"
-                       Visibility="{Binding IsSimulated, Converter={StaticResource Visible}}" />
-        </StackPanel>
-        <Border Style="{StaticResource Card}">
-            <Grid>
-                <ListView ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}" SelectionMode="Single">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Width="60" DisplayMemberBinding="{Binding Position}" />
-                            <GridViewColumn Width="140" Header="{l:Loc Time}" DisplayMemberBinding="{Binding Time}" />
-                            <GridViewColumn Width="240" Header="{l:Loc Player}" DisplayMemberBinding="{Binding Player}" />
-                            <GridViewColumn Width="280" Header="{l:Loc Car}" DisplayMemberBinding="{Binding Car}" />
-                            <GridViewColumn Width="160" Header="{l:Loc Mode}" DisplayMemberBinding="{Binding Mode}" />
-                            <GridViewColumn Width="200" Header="{l:Loc Date}" DisplayMemberBinding="{Binding Date}" />
-                        </GridView>
-                    </ListView.View>
-                </ListView>
-                <TextBlock Text="{l:Loc NoRecords}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Foreground="{StaticResource MutedBrush}" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
-            </Grid>
+    <DockPanel>
+        <Border Style="{StaticResource Toolbar}">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="{l:Loc DeleteRecord}" Command="{Binding DeleteCommand}" app:Hotkey.Gesture="F9" Margin="0,0,8,0" />
+                <Button Content="{l:Loc DeleteAllRecords}" Command="{Binding DeleteAllCommand}" app:Hotkey.Gesture="Shift+F9" />
+            </StackPanel>
         </Border>
+        <DockPanel Margin="20">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+                <TextBlock Text="{l:Loc Track}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" DisplayMemberPath="Name" MinWidth="260" />
+                <TextBlock Text="{l:Loc SimulatedRecordsHint}" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="16,0,0,0"
+                           Visibility="{Binding IsSimulated, Converter={StaticResource Visible}}" />
+            </StackPanel>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <ListView ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}" SelectionMode="Single">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="60" DisplayMemberBinding="{Binding Position}" />
+                                <GridViewColumn Width="140" Header="{l:Loc Time}" DisplayMemberBinding="{Binding Time}" />
+                                <GridViewColumn Width="240" Header="{l:Loc Player}" DisplayMemberBinding="{Binding Player}" />
+                                <GridViewColumn Width="280" Header="{l:Loc Car}" DisplayMemberBinding="{Binding Car}" />
+                                <GridViewColumn Width="160" Header="{l:Loc Mode}" DisplayMemberBinding="{Binding Mode}" />
+                                <GridViewColumn Width="200" Header="{l:Loc Date}" DisplayMemberBinding="{Binding Date}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <TextBlock Text="{l:Loc NoRecords}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
+                </Grid>
+            </Border>
+        </DockPanel>
     </DockPanel>
 </UserControl>
