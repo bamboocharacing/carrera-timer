@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CarreraTimer.Bluetooth/CarreraTimer.Bluetooth.csproj" />
+    <Project Path="src/CarreraTimer.ControlUnit/CarreraTimer.ControlUnit.csproj" />
+    <Project Path="src/CarreraTimer.TrackLogger/CarreraTimer.TrackLogger.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CarreraTimer.ControlUnit.Tests/CarreraTimer.ControlUnit.Tests.csproj" />
+  </Folder>
+</Solution>
