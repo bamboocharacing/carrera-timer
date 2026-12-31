@@ -20,6 +20,10 @@ public partial class MainWindow : Window
             SetFullScreen(!_isFullScreen);
             e.Handled = true;
         }
+        else if (Hotkey.Process(this, e))
+        {
+            e.Handled = true;
+        }
 
         base.OnPreviewKeyDown(e);
     }

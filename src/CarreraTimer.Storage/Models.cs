@@ -14,6 +14,7 @@ public sealed record Track(long Id, string Name, double Length, double? CheckLan
 public sealed record Player(
     long Id, string Name, string ShortName, ControllerColor? LastColor = null, long? LastCarId = null);
 
+/// <param name="Name">Empty for the default car.</param>
 /// <param name="Scale">32 for 1:32, 24 for 1:24. Used for the scale speed.</param>
 public sealed record Car(long Id, string Name, int Scale = 32);
 
@@ -36,8 +37,10 @@ public enum ControllerColor
     Gray,
 }
 
+/// <param name="LapId">The lap that holds the record.</param>
+/// <param name="CarName">Empty for the default car.</param>
 public sealed record LapRecord(
-    long PlayerId, string PlayerName, string CarName, TimeSpan Time, SessionMode Mode, DateTimeOffset Date);
+    long LapId, long PlayerId, string PlayerName, string CarName, TimeSpan Time, SessionMode Mode, DateTimeOffset Date);
 
 public enum LapRecordResult
 {

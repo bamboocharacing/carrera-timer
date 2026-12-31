@@ -1,7 +1,8 @@
 <UserControl x:Class="CarreraTimer.App.Views.SetupView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:l="clr-namespace:CarreraTimer.App.Localization">
+             xmlns:l="clr-namespace:CarreraTimer.App.Localization"
+             xmlns:app="clr-namespace:CarreraTimer.App">
     <Grid Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="320" />
@@ -69,7 +70,7 @@
                     </TextBlock.Style>
                 </TextBlock>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Participants}">
+                    <ItemsControl ItemsSource="{Binding Participants}" AlternationCount="100">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8,12,8">
@@ -92,7 +93,8 @@
                                         <ComboBox Grid.Column="2" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}"
                                                   ItemTemplate="{StaticResource ColorTemplate}" Margin="0,0,10,0" HorizontalAlignment="Stretch"
                                                   AutomationProperties.Name="{l:Loc Controller}" ToolTip="{l:Loc Controller}" />
-                                        <Button Grid.Column="3" Content="{l:Loc Remove}" CommandParameter="{Binding}"
+                                        <Button Grid.Column="3" Content="{l:Loc Remove}"
+                                                app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Alt+}" CommandParameter="{Binding}"
                                                 Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                                         <DockPanel Grid.Row="1" Margin="0,8,16,0">
@@ -129,10 +131,11 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="{l:Loc AddPlayer}" Style="{StaticResource Heading}" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding AvailablePlayers}">
+                    <ItemsControl ItemsSource="{Binding AvailablePlayers}" AlternationCount="100">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding Name}" CommandParameter="{Binding}" Margin="0,0,0,8"
+                                <Button Content="{Binding Name}"
+                                        app:Hotkey.Gesture="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexGesture}, ConverterParameter=Ctrl+}" CommandParameter="{Binding}" Margin="0,0,0,8"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             </DataTemplate>
@@ -143,7 +146,7 @@
         </Border>
 
         <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0">
-            <Button DockPanel.Dock="Right" Content="{l:Loc OpenTiming}" Command="{Binding OpenTimingCommand}"
+            <Button DockPanel.Dock="Right" Content="{l:Loc OpenTiming}" Command="{Binding OpenTimingCommand}" app:Hotkey.Gesture="F9"
                     Style="{StaticResource AccentButtonStyle}" FontSize="20" Padding="28,10" />
             <TextBlock Text="{Binding Message}" Style="{StaticResource Message}" />
         </DockPanel>

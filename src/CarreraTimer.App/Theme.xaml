@@ -9,6 +9,8 @@
 
     <app:EnumTextConverter x:Key="EnumText" />
     <app:ControllerBrushConverter x:Key="ControllerBrush" />
+    <app:IndexGestureConverter x:Key="IndexGesture" />
+    <app:HotkeyFontSizeConverter x:Key="HotkeyFontSize" />
     <BooleanToVisibilityConverter x:Key="Visible" />
 
     <SolidColorBrush x:Key="PageBrush" Color="#0E1217" />
@@ -19,6 +21,7 @@
     <SolidColorBrush x:Key="FasterBrush" Color="#4ADE80" />
     <SolidColorBrush x:Key="SlowerBrush" Color="#FF7A70" />
     <SolidColorBrush x:Key="WarningBrush" Color="#FFB020" />
+    <SolidColorBrush x:Key="RecordBrush" Color="#FFD54A" />
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />
@@ -40,6 +43,24 @@
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+
+    <!-- Text of a button followed by its hotkey. -->
+    <DataTemplate x:Key="HotkeyContent">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            <Border x:Name="Key" CornerRadius="4" BorderThickness="1" Padding="5,0" Margin="10,0,0,0" VerticalAlignment="Center" Opacity="0.75"
+                    BorderBrush="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}">
+                <TextBlock x:Name="KeyText" FontWeight="SemiBold"
+                           FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=Button}, Converter={StaticResource HotkeyFontSize}}"
+                           Text="{Binding (app:Hotkey.Label), RelativeSource={RelativeSource AncestorType=Button}}" />
+            </Border>
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="KeyText" Property="Text" Value="">
+                <Setter TargetName="Key" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
     <DataTemplate x:Key="ColorTemplate">
         <StackPanel Orientation="Horizontal">

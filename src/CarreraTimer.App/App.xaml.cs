@@ -19,12 +19,14 @@ public partial class App : Application
         Localizer.Instance.SetLanguage(null);
 
         // --data <folder> keeps separate data, for example for tests.
-        var dataFolder = e.Args is ["--data", var folder]
-            ? Path.GetFullPath(folder)
+        // --simulate uses the simulated track for this run, without changing the setting.
+        var dataIndex = Array.IndexOf(e.Args, "--data") + 1;
+        var dataFolder = dataIndex > 0 && dataIndex < e.Args.Length
+            ? Path.GetFullPath(e.Args[dataIndex])
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CarreraTimer");
         try
         {
-            _services = new AppServices(dataFolder);
+            _services = new AppServices(dataFolder, e.Args.Contains("--simulate"));
         }
         catch (Exception ex)
         {

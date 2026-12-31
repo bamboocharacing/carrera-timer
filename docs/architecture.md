@@ -49,12 +49,13 @@ The protocol, racing and storage libraries each have a test project in `tests`.
 - `Competitor` holds the laps, sections, fuel and pit stops of one player.
 
 ### Storage
-- `Database` reads and writes one SQLite file. Deleted players and cars are only hidden, so their records remain.
+- `Database` reads and writes one SQLite file. Deleted players and cars are only hidden, so their records remain. `SchemaUpdates` upgrades older files when the app starts.
 
 ### App
 - Each page has a view and a view model (MVVM with CommunityToolkit.Mvvm).
 - `AppServices` holds the database, the connection and the settings.
 - `TimingViewModel` runs a session and sends its commands.
+- `Hotkey` gives a button its hotkey and shows it on the button. Only visible and enabled buttons react, so pages can reuse keys.
 - `Localizer` provides the texts from `Resources/Strings.resx`. To add a language, add a `Strings.{code}.resx` file and its code in `Localizer`.
 
 ## How a lap reaches the screen
@@ -99,10 +100,10 @@ After a reconnect, crossings may have been missed. The track logger therefore st
 |---|---|
 | Track | Name, length, positions of up to 2 Check Lanes |
 | Player | Name, short name, last used color, last used car |
-| Car | Name, scale |
+| Car | Name, scale. One built-in default car |
 | Player and car settings | Speed, brake and fuel for one player with one car |
 | Controller color | Color and controller address, for the whole app |
-| Lap record | Best lap for each combination of track, player and car, with date and mode |
+| Lap | Track, player, car, lap time, date, mode, and whether the track was simulated. All laps are stored, except lap 1 of a race. The records are the best laps for each combination of track, player and car |
 | App settings | Language, last used track, scale speed, simulated track |
 
 ## Open design points

@@ -1,7 +1,8 @@
 <UserControl x:Class="CarreraTimer.App.Views.TimingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:l="clr-namespace:CarreraTimer.App.Localization">
+             xmlns:l="clr-namespace:CarreraTimer.App.Localization"
+             xmlns:app="clr-namespace:CarreraTimer.App">
     <UserControl.Resources>
         <Style x:Key="ColumnTitle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
@@ -30,9 +31,10 @@
     <Viewbox>
         <Grid Width="1920" Height="1080" TextElement.FontFamily="Segoe UI">
             <Grid.RowDefinitions>
-                <RowDefinition Height="120" />
+                <RowDefinition Height="116" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="100" />
+                <RowDefinition Height="68" />
+                <RowDefinition Height="92" />
             </Grid.RowDefinitions>
 
             <Grid Margin="32,0">
@@ -180,15 +182,17 @@
                                                 <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold"
                                                            Text="{Binding Fuel, StringFormat={}{0} / 15}" />
                                             </Grid>
-                                            <DockPanel Margin="0,8,0,0" LastChildFill="False">
+                                            <Grid Margin="0,8,0,0" Height="30">
                                                 <TextBlock FontSize="20" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center">
                                                     <Run Text="{l:Loc PitStops}" /> <Run Text="{Binding PitStops, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
                                                 </TextBlock>
-                                                <Border DockPanel.Dock="Right" Background="{StaticResource WarningBrush}" CornerRadius="5" Padding="8,1"
+                                                <!-- Covers the number of pit stops while the car is in the pit lane. -->
+                                                <Border Background="{StaticResource WarningBrush}" CornerRadius="6"
                                                         Visibility="{Binding IsInPit, Converter={StaticResource Visible}}">
-                                                    <TextBlock Text="{l:Loc InPit}" Foreground="Black" FontSize="20" FontWeight="Bold" />
+                                                    <TextBlock Text="{l:Loc InPit}" Foreground="Black" FontSize="21" FontWeight="Bold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
-                                            </DockPanel>
+                                            </Grid>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -223,13 +227,34 @@
                 </DockPanel>
             </Grid>
 
-            <DockPanel Grid.Row="2" Margin="32,0">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Notifications}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="Frame" BorderThickness="3" CornerRadius="10" Padding="20,6" Margin="8,0"
+                                BorderBrush="{StaticResource FasterBrush}" Background="#12301F">
+                            <TextBlock x:Name="Text" Text="{Binding Text}" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource FasterBrush}" />
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsTrackRecord}" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource RecordBrush}" />
+                                <Setter TargetName="Frame" Property="Background" Value="#3A2F0B" />
+                                <Setter TargetName="Text" Property="Foreground" Value="{StaticResource RecordBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <DockPanel Grid.Row="3" Margin="32,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" FontSize="26" Padding="32,12" Margin="0,0,14,0"
+                    <Button Content="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" app:Hotkey.Gesture="F1" FontSize="26" Padding="32,12" Margin="0,0,14,0"
                             Style="{StaticResource AccentButtonStyle}" />
-                    <Button Content="{l:Loc End}" Command="{Binding EndCommand}" Style="{StaticResource ActionButton}" />
-                    <Button Content="{l:Loc Again}" Command="{Binding AgainCommand}" Style="{StaticResource ActionButton}" />
-                    <Button Content="{l:Loc Back}" Command="{Binding BackCommand}" Style="{StaticResource ActionButton}" />
+                    <Button Content="{l:Loc End}" Command="{Binding EndCommand}" app:Hotkey.Gesture="F2" Style="{StaticResource ActionButton}" />
+                    <Button Content="{l:Loc Again}" Command="{Binding AgainCommand}" app:Hotkey.Gesture="F3" Style="{StaticResource ActionButton}" />
+                    <Button Content="{l:Loc Back}" Command="{Binding BackCommand}" app:Hotkey.Gesture="F4" Style="{StaticResource ActionButton}" />
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{l:Loc Connection_Searching}" FontSize="26" VerticalAlignment="Center"
                            Foreground="{StaticResource WarningBrush}">

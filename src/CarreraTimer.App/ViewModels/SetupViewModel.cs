@@ -22,6 +22,7 @@ public sealed partial class SetupViewModel : ObservableObject
         _services = services;
         _openTiming = openTiming;
         Refresh();
+        RestoreParticipants();
     }
 
     public IReadOnlyList<SessionMode> Modes { get; } = Enum.GetValues<SessionMode>();
@@ -67,7 +68,7 @@ public sealed partial class SetupViewModel : ObservableObject
             ?? Tracks.FirstOrDefault();
 
         var players = _services.Database.GetPlayers();
-        var cars = _services.Database.GetCars();
+        var cars = LoadCars();
         var colors = _services.Database.GetControllerColors();
         foreach (var participant in Participants.ToList())
         {
@@ -84,17 +85,36 @@ public sealed partial class SetupViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private void Add(Player player)
     {
-        var database = _services.Database;
-        var participant = new ParticipantViewModel(database, player, database.GetCars(), database.GetControllerColors());
+        AddParticipant(player);
+        SaveParticipants();
+    }
 
-        // The last used color and car are only suggested if nobody else has them already.
+    private void AddParticipant(Player player)
+    {
+        var database = _services.Database;
+        var participant = new ParticipantViewModel(database, player, LoadCars(), database.GetControllerColors());
+
+        // The last used color and car are only suggested if nobody else has them already. Everyone can use the default car.
         if (Participants.Any(p => p.Color == participant.Color))
             participant.Color = null;
         if (Participants.Any(p => p.Car?.Id == participant.Car?.Id))
-            participant.Car = null;
+            participant.Car = participant.Cars[0];
         Participants.Add(participant);
         UpdateAvailablePlayers(database.GetPlayers());
     }
+
+    // Players who were deleted in the meantime are left out.
+    private void RestoreParticipants()
+    {
+        var players = _services.Database.GetPlayers();
+        foreach (var id in _services.LastPlayerIds)
+        {
+            if (players.FirstOrDefault(p => p.Id == id) is { } player)
+                AddParticipant(player);
+        }
+    }
+
+    private void SaveParticipants() => _services.LastPlayerIds = [.. Participants.Select(p => p.Player.Id)];
 
     private bool CanAdd(Player player) => Participants.Count < MaximumParticipants;
 
@@ -103,6 +123,7 @@ public sealed partial class SetupViewModel : ObservableObject
     {
         Participants.Remove(participant);
         UpdateAvailablePlayers(_services.Database.GetPlayers());
+        SaveParticipants();
     }
 
     [RelayCommand]
@@ -132,13 +153,12 @@ public sealed partial class SetupViewModel : ObservableObject
             return (null, "Error_NoTrack");
         if (Participants.Count == 0)
             return (null, "Error_NoParticipants");
-        if (Participants.Any(p => p.Car is null))
-            return (null, "Error_NoCar");
         if (Participants.Any(p => p.Color is null))
             return (null, "Error_NoColor");
         if (Participants.DistinctBy(p => p.Color).Count() != Participants.Count)
             return (null, "Error_SameColor");
-        if (Participants.DistinctBy(p => p.Car!.Id).Count() != Participants.Count)
+        var ownCars = Participants.Where(p => p.Car != p.Cars[0]).ToList();
+        if (ownCars.DistinctBy(p => p.Car.Id).Count() != ownCars.Count)
             return (null, "Error_SameCar");
 
         var minutes = 0;
@@ -158,10 +178,17 @@ public sealed partial class SetupViewModel : ObservableObject
 
         var entries = order
             .Select(p => new SessionEntry(
-                p.Player, p.Car!, p.Color!.Value, colors.IndexOf(p.Color.Value), new CarSettings(p.Speed, p.Brake, p.Fuel)))
+                p.Player, p.Car, p.Color!.Value, colors.IndexOf(p.Color.Value), new CarSettings(p.Speed, p.Brake, p.Fuel)))
             .ToList();
         return (new SessionSetup(track, Mode, minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, laps, entries), null);
     }
+
+    /// <summary>Returns the default car followed by all others.</summary>
+    private IReadOnlyList<Car> LoadCars() =>
+    [
+        _services.Database.GetDefaultCar() with { Name = Localizer.Instance["DefaultCar"] },
+        .. _services.Database.GetCars(),
+    ];
 
     private void UpdateAvailablePlayers(IReadOnlyList<Player> players)
     {

@@ -11,7 +11,7 @@
   <data name="Tracks" xml:space="preserve"><value>Strecken</value></data>
   <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Exit" xml:space="preserve"><value>Beenden</value></data>
-  <data name="FullScreen" xml:space="preserve"><value>Vollbild (F11)</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>Vollbild</value></data>
   <data name="Track" xml:space="preserve"><value>Strecke</value></data>
   <data name="Mode" xml:space="preserve"><value>Modus</value></data>
   <data name="SessionMode_Training" xml:space="preserve"><value>Training</value></data>
@@ -49,7 +49,7 @@
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="ScaleSpeed" xml:space="preserve"><value>Maßstabsgeschwindigkeit statt echter Geschwindigkeit anzeigen</value></data>
   <data name="SimulateTrack" xml:space="preserve"><value>Simulierte Strecke verwenden</value></data>
-  <data name="SimulateTrackHint" xml:space="preserve"><value>Zum Ausprobieren der App ohne Strecke. Runden werden nicht als Rekorde gespeichert.</value></data>
+  <data name="SimulateTrackHint" xml:space="preserve"><value>Zum Ausprobieren der App ohne Strecke. Die Rekorde werden getrennt gespeichert.</value></data>
   <data name="ControllerColors" xml:space="preserve"><value>Reglerfarben</value></data>
   <data name="ControllerNumber" xml:space="preserve"><value>Regler {0}</value></data>
   <data name="Color_Red" xml:space="preserve"><value>Rot</value></data>
@@ -96,7 +96,6 @@
   <data name="Error_ColorsNotUnique" xml:space="preserve"><value>Jeder Regler braucht eine andere Farbe.</value></data>
   <data name="Error_NoTrack" xml:space="preserve"><value>Bitte zuerst eine Strecke anlegen und auswählen.</value></data>
   <data name="Error_NoParticipants" xml:space="preserve"><value>Bitte mindestens einen Spieler hinzufügen.</value></data>
-  <data name="Error_NoCar" xml:space="preserve"><value>Bitte für jeden Spieler ein Auto auswählen.</value></data>
   <data name="Error_NoColor" xml:space="preserve"><value>Bitte für jeden Spieler einen Regler auswählen.</value></data>
   <data name="Error_SameColor" xml:space="preserve"><value>Zwei Spieler können nicht denselben Regler verwenden.</value></data>
   <data name="Error_SameCar" xml:space="preserve"><value>Zwei Spieler können nicht dasselbe Auto verwenden.</value></data>
@@ -105,6 +104,14 @@
   <data name="Error_Unexpected" xml:space="preserve"><value>Es ist ein Fehler aufgetreten: {0}</value></data>
   <data name="Confirm_Delete" xml:space="preserve"><value>"{0}" löschen?</value></data>
   <data name="Confirm_DeleteTrack" xml:space="preserve"><value>"{0}" mit allen Rekorden löschen?</value></data>
-  <data name="Confirm_Leave" xml:space="preserve"><value>Die Session läuft noch. Beenden?</value></data>
-  <data name="SetupHint" xml:space="preserve"><value>Zuerst Strecken, Autos und Spieler anlegen. Danach die Spieler hier hinzufügen.</value></data>
+  <data name="SetupHint" xml:space="preserve"><value>Zuerst eine Strecke und Spieler anlegen. Danach die Spieler hier hinzufügen. Autos sind optional.</value></data>
+  <data name="DefaultCar" xml:space="preserve"><value>Standardauto</value></data>
+  <data name="SimulatedRecordsHint" xml:space="preserve"><value>Rekorde der simulierten Strecke</value></data>
+  <data name="DeleteRecord" xml:space="preserve"><value>Ausgewählten Rekord löschen</value></data>
+  <data name="DeleteAllRecords" xml:space="preserve"><value>Alle Rekorde dieser Strecke löschen</value></data>
+  <data name="Confirm_DeleteRecord" xml:space="preserve"><value>Runde {0} von {1} mit {2} löschen? Die nächstbeste Runde rückt nach.</value></data>
+  <data name="Confirm_DeleteAllRecords" xml:space="preserve"><value>Alle Runden und Rekorde von "{0}" löschen? Das kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Confirm_DeleteAllSimulatedRecords" xml:space="preserve"><value>Alle simulierten Runden und Rekorde von "{0}" löschen? Das kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Key_Ctrl" xml:space="preserve"><value>Strg</value></data>
+  <data name="Key_Shift" xml:space="preserve"><value>Umschalt</value></data>
 </root>

@@ -17,6 +17,8 @@ public sealed partial class TimingViewModel : ObservableObject
     private const int LightCount = 5;
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan LightTimeout = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan NotificationDuration = TimeSpan.FromSeconds(10);
+    private const int MaximumNotifications = 3;
 
     private readonly AppServices _services;
     private readonly SessionSetup _setup;
@@ -65,6 +67,9 @@ public sealed partial class TimingViewModel : ObservableObject
     public IReadOnlyList<TimingRowViewModel> Rows { get; }
     public ObservableCollection<StandingRowViewModel> Standings { get; }
     public int RowSlots => Math.Max(4, Rows.Count);
+
+    /// <summary>New records. Track records come first, then the newest.</summary>
+    public ObservableCollection<RecordNotification> Notifications { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StateText), nameof(PrimaryText), nameof(IsFinished))]
@@ -151,9 +156,6 @@ public sealed partial class TimingViewModel : ObservableObject
     [RelayCommand]
     private void Back()
     {
-        if (CanEnd() && !Dialogs.Confirm(Localizer.Instance["Confirm_Leave"]))
-            return;
-
         Detach();
         _close();
     }
@@ -239,29 +241,49 @@ public sealed partial class TimingViewModel : ObservableObject
 
     private void OnLapCompleted(CompletedLap lap)
     {
-        if (lap.Time is not { } time || lap.IsEstimated || _services.SimulateTrack)
+        if (lap.Time is not { } time || lap.IsEstimated)
             return;
 
         var entry = _setup.Entries.First(e => e.Address == lap.Address);
         var result = _services.Database.SaveLap(
-            _setup.Track.Id, entry.Player.Id, entry.Car.Id, time, _setup.Mode, DateTimeOffset.Now);
+            _setup.Track.Id, entry.Player.Id, entry.Car.Id, time, _setup.Mode, DateTimeOffset.Now,
+            _services.SimulateTrack);
         if (result == LapRecordResult.None)
             return;
 
-        var key = result == LapRecordResult.TrackRecord ? "NewTrackRecord" : "NewPersonalBest";
-        Message = Localizer.Instance.Format(key, entry.Player.Name, RaceText.LapTime(time));
+        var isTrackRecord = result == LapRecordResult.TrackRecord;
+        var text = Localizer.Instance.Format(
+            isTrackRecord ? "NewTrackRecord" : "NewPersonalBest", entry.Player.Name, RaceText.LapTime(time));
+        ShowNotification(new RecordNotification(text, isTrackRecord, lap.Address, DateTime.UtcNow + NotificationDuration));
         ShowTrackRecord();
+    }
+
+    private void ShowNotification(RecordNotification notification)
+    {
+        // A new record of a player replaces the previous one.
+        RemoveNotifications(n => n.Address == notification.Address);
+        // Track records come first, so that personal bests never push them out.
+        Notifications.Insert(notification.IsTrackRecord ? 0 : Notifications.Count(n => n.IsTrackRecord), notification);
+        if (Notifications.Count > MaximumNotifications)
+            Notifications.RemoveAt(MaximumNotifications);
+    }
+
+    private void RemoveNotifications(Func<RecordNotification, bool> condition)
+    {
+        foreach (var notification in Notifications.Where(condition).ToList())
+            Notifications.Remove(notification);
     }
 
     private void ShowTrackRecord()
     {
-        if (_services.Database.GetLapRecords(_setup.Track.Id).FirstOrDefault() is { } record)
+        if (_services.Database.GetLapRecords(_setup.Track.Id, _services.SimulateTrack).FirstOrDefault() is { } record)
             TrackRecordText = $"{RaceText.LapTime(record.Time)}  {record.PlayerName}";
     }
 
     private void Refresh()
     {
         _session.Tick();
+        RemoveNotifications(n => n.ExpiresAt <= DateTime.UtcNow);
         if (_session.State == SessionState.Finished && State != SessionState.Finished
             && _setup.Mode == SessionMode.Qualification)
         {
@@ -309,3 +331,6 @@ public sealed partial class TimingViewModel : ObservableObject
         _services.Connection.StateChanged -= OnConnectionChanged;
     }
 }
+
+/// <param name="Address">Controller of the player.</param>
+public sealed record RecordNotification(string Text, bool IsTrackRecord, int Address, DateTime ExpiresAt);

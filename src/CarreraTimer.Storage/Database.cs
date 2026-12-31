@@ -7,7 +7,65 @@ namespace CarreraTimer.Storage;
 /// <summary>Stores all application data in one SQLite file. Not thread-safe.</summary>
 public sealed class Database : IDisposable
 {
-    private const int SchemaVersion = 1;
+    /// <summary>
+    /// Each entry updates the schema by one version. Never change an entry that has been released. Add a new one instead.
+    /// </summary>
+    private static readonly string[] SchemaUpdates =
+    [
+        """
+        CREATE TABLE Track (
+            Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Length REAL NOT NULL, CheckLane1 REAL, CheckLane2 REAL);
+        CREATE TABLE Car (
+            Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Scale INTEGER NOT NULL, IsDeleted INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE Player (
+            Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, ShortName TEXT NOT NULL, LastColor TEXT,
+            LastCarId INTEGER REFERENCES Car (Id), IsDeleted INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE CarSettings (
+            PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
+            Speed INTEGER NOT NULL, Brake INTEGER NOT NULL, Fuel INTEGER NOT NULL,
+            PRIMARY KEY (PlayerId, CarId));
+        CREATE TABLE LapRecord (
+            TrackId INTEGER NOT NULL REFERENCES Track (Id) ON DELETE CASCADE,
+            PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
+            Milliseconds INTEGER NOT NULL, Mode TEXT NOT NULL, Date TEXT NOT NULL,
+            PRIMARY KEY (TrackId, PlayerId, CarId));
+        CREATE TABLE Controller (Address INTEGER PRIMARY KEY, Color TEXT NOT NULL);
+        CREATE TABLE Setting (Key TEXT PRIMARY KEY, Value TEXT NOT NULL);
+        INSERT INTO Controller (Address, Color)
+        VALUES (0, 'Red'), (1, 'Blue'), (2, 'Yellow'), (3, 'Green'), (4, 'Orange'), (5, 'White');
+        """,
+
+        // Adds the default car and separate records for the simulated track.
+        """
+        ALTER TABLE Car ADD COLUMN IsDefault INTEGER NOT NULL DEFAULT 0;
+        INSERT INTO Car (Name, Scale, IsDefault) VALUES ('', 32, 1);
+        CREATE TABLE NewLapRecord (
+            TrackId INTEGER NOT NULL REFERENCES Track (Id) ON DELETE CASCADE,
+            PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
+            IsSimulated INTEGER NOT NULL,
+            Milliseconds INTEGER NOT NULL, Mode TEXT NOT NULL, Date TEXT NOT NULL,
+            PRIMARY KEY (TrackId, PlayerId, CarId, IsSimulated));
+        INSERT INTO NewLapRecord (TrackId, PlayerId, CarId, IsSimulated, Milliseconds, Mode, Date)
+        SELECT TrackId, PlayerId, CarId, 0, Milliseconds, Mode, Date FROM LapRecord;
+        DROP TABLE LapRecord;
+        ALTER TABLE NewLapRecord RENAME TO LapRecord;
+        """,
+
+        // Keeps all laps instead of only the best ones, so that a wrong record can be deleted.
+        """
+        CREATE TABLE Lap (
+            Id INTEGER PRIMARY KEY,
+            TrackId INTEGER NOT NULL REFERENCES Track (Id) ON DELETE CASCADE,
+            PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
+            IsSimulated INTEGER NOT NULL,
+            Milliseconds INTEGER NOT NULL, Mode TEXT NOT NULL, Date TEXT NOT NULL);
+        CREATE INDEX LapByTime ON Lap (TrackId, IsSimulated, PlayerId, CarId, Milliseconds);
+        INSERT INTO Lap (TrackId, PlayerId, CarId, IsSimulated, Milliseconds, Mode, Date)
+        SELECT TrackId, PlayerId, CarId, IsSimulated, Milliseconds, Mode, Date FROM LapRecord;
+        DROP TABLE LapRecord;
+        """,
+    ];
+
     private readonly SqliteConnection _connection;
 
     public Database(string path)
@@ -21,7 +79,7 @@ public sealed class Database : IDisposable
         _connection.Open();
         try
         {
-            CreateSchema();
+            UpdateSchema();
         }
         catch
         {
@@ -63,9 +121,15 @@ public sealed class Database : IDisposable
     /// <summary>Hides a player. The lap records are kept.</summary>
     public void DeletePlayer(long id) => Execute("UPDATE Player SET IsDeleted = 1 WHERE Id = $id", ("$id", id));
 
+    /// <summary>Returns all cars except the default car.</summary>
     public IReadOnlyList<Car> GetCars() => Query(
-        "SELECT Id, Name, Scale FROM Car WHERE IsDeleted = 0 ORDER BY Name COLLATE NOCASE",
+        "SELECT Id, Name, Scale FROM Car WHERE IsDeleted = 0 AND IsDefault = 0 ORDER BY Name COLLATE NOCASE",
         r => new Car(r.GetInt64(0), r.GetString(1), r.GetInt32(2)));
+
+    /// <summary>Returns the built-in car for players who do not select one.</summary>
+    public Car GetDefaultCar() => Query(
+        "SELECT Id, Name, Scale FROM Car WHERE IsDefault = 1",
+        r => new Car(r.GetInt64(0), r.GetString(1), r.GetInt32(2)))[0];
 
     public Car SaveCar(Car car) => car with
     {
@@ -109,34 +173,37 @@ public sealed class Database : IDisposable
     }
 
     /// <summary>Returns the best lap of each player with each car on a track, fastest first.</summary>
-    public IReadOnlyList<LapRecord> GetLapRecords(long trackId) => Query(
+    /// <param name="isSimulated">Returns the records of the simulated track, which are kept separately.</param>
+    public IReadOnlyList<LapRecord> GetLapRecords(long trackId, bool isSimulated) => Query(
         """
-        SELECT p.Id, p.Name, c.Name, r.Milliseconds, r.Mode, r.Date
-        FROM LapRecord r JOIN Player p ON p.Id = r.PlayerId JOIN Car c ON c.Id = r.CarId
-        WHERE r.TrackId = $track
-        ORDER BY r.Milliseconds, r.Date
+        SELECT l.Id, p.Id, p.Name, c.Name, l.Milliseconds, l.Mode, l.Date
+        FROM Lap l JOIN Player p ON p.Id = l.PlayerId JOIN Car c ON c.Id = l.CarId
+        WHERE l.Id IN (
+            -- With MIN, SQLite takes the other columns from the row that has the minimum.
+            SELECT Id FROM (
+                SELECT Id, MIN(Milliseconds) FROM Lap
+                WHERE TrackId = $track AND IsSimulated = $simulated
+                GROUP BY PlayerId, CarId))
+        ORDER BY l.Milliseconds, l.Id
         """,
         r => new LapRecord(
-            r.GetInt64(0), r.GetString(1), r.GetString(2),
-            TimeSpan.FromMilliseconds(r.GetInt64(3)),
-            Enum.Parse<SessionMode>(r.GetString(4)),
-            DateTimeOffset.Parse(r.GetString(5), CultureInfo.InvariantCulture)),
-        ("$track", trackId));
+            r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3),
+            TimeSpan.FromMilliseconds(r.GetInt64(4)),
+            Enum.Parse<SessionMode>(r.GetString(5)),
+            DateTimeOffset.Parse(r.GetString(6), CultureInfo.InvariantCulture)),
+        ("$track", trackId), ("$simulated", isSimulated));
 
-    /// <summary>Stores a lap if it is the best one of this player and car on the track.</summary>
+    /// <summary>Stores a lap and returns whether it is a record.</summary>
     public LapRecordResult SaveLap(
-        long trackId, long playerId, long carId, TimeSpan time, SessionMode mode, DateTimeOffset date)
+        long trackId, long playerId, long carId, TimeSpan time, SessionMode mode, DateTimeOffset date, bool isSimulated)
     {
-        var records = GetLapRecords(trackId);
+        var records = GetLapRecords(trackId, isSimulated);
         Execute(
             """
-            INSERT INTO LapRecord (TrackId, PlayerId, CarId, Milliseconds, Mode, Date)
-            VALUES ($track, $player, $car, $time, $mode, $date)
-            ON CONFLICT (TrackId, PlayerId, CarId) DO UPDATE
-            SET Milliseconds = excluded.Milliseconds, Mode = excluded.Mode, Date = excluded.Date
-            WHERE excluded.Milliseconds < LapRecord.Milliseconds
+            INSERT INTO Lap (TrackId, PlayerId, CarId, IsSimulated, Milliseconds, Mode, Date)
+            VALUES ($track, $player, $car, $simulated, $time, $mode, $date)
             """,
-            ("$track", trackId), ("$player", playerId), ("$car", carId),
+            ("$track", trackId), ("$player", playerId), ("$car", carId), ("$simulated", isSimulated),
             ("$time", (long)time.TotalMilliseconds), ("$mode", mode.ToString()),
             ("$date", date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)));
 
@@ -147,6 +214,14 @@ public sealed class Database : IDisposable
             : LapRecordResult.None;
     }
 
+    /// <summary>Deletes a lap. If it held a record, the next best lap of the player with the same car takes its place.</summary>
+    public void DeleteLap(long id) => Execute("DELETE FROM Lap WHERE Id = $id", ("$id", id));
+
+    /// <summary>Deletes all laps on a track, and with them its records.</summary>
+    public void DeleteLaps(long trackId, bool isSimulated) => Execute(
+        "DELETE FROM Lap WHERE TrackId = $track AND IsSimulated = $simulated",
+        ("$track", trackId), ("$simulated", isSimulated));
+
     public string? GetSetting(string key) =>
         Query("SELECT Value FROM Setting WHERE Key = $key", r => r.GetString(0), ("$key", key)).FirstOrDefault();
 
@@ -154,40 +229,18 @@ public sealed class Database : IDisposable
         "INSERT INTO Setting (Key, Value) VALUES ($key, $value) ON CONFLICT (Key) DO UPDATE SET Value = excluded.Value",
         ("$key", key), ("$value", value));
 
-    private void CreateSchema()
+    private void UpdateSchema()
     {
         var version = Query("PRAGMA user_version", r => r.GetInt32(0))[0];
-        if (version > SchemaVersion)
+        if (version > SchemaUpdates.Length)
             throw new InvalidOperationException("The database was created by a newer version of Carrera Timer.");
-        if (version == SchemaVersion)
-            return;
 
-        using var transaction = _connection.BeginTransaction();
-        Execute(
-            $"""
-            CREATE TABLE Track (
-                Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Length REAL NOT NULL, CheckLane1 REAL, CheckLane2 REAL);
-            CREATE TABLE Car (
-                Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Scale INTEGER NOT NULL, IsDeleted INTEGER NOT NULL DEFAULT 0);
-            CREATE TABLE Player (
-                Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, ShortName TEXT NOT NULL, LastColor TEXT,
-                LastCarId INTEGER REFERENCES Car (Id), IsDeleted INTEGER NOT NULL DEFAULT 0);
-            CREATE TABLE CarSettings (
-                PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
-                Speed INTEGER NOT NULL, Brake INTEGER NOT NULL, Fuel INTEGER NOT NULL,
-                PRIMARY KEY (PlayerId, CarId));
-            CREATE TABLE LapRecord (
-                TrackId INTEGER NOT NULL REFERENCES Track (Id) ON DELETE CASCADE,
-                PlayerId INTEGER NOT NULL REFERENCES Player (Id), CarId INTEGER NOT NULL REFERENCES Car (Id),
-                Milliseconds INTEGER NOT NULL, Mode TEXT NOT NULL, Date TEXT NOT NULL,
-                PRIMARY KEY (TrackId, PlayerId, CarId));
-            CREATE TABLE Controller (Address INTEGER PRIMARY KEY, Color TEXT NOT NULL);
-            CREATE TABLE Setting (Key TEXT PRIMARY KEY, Value TEXT NOT NULL);
-            INSERT INTO Controller (Address, Color)
-            VALUES (0, 'Red'), (1, 'Blue'), (2, 'Yellow'), (3, 'Green'), (4, 'Orange'), (5, 'White');
-            PRAGMA user_version = {SchemaVersion};
-            """);
-        transaction.Commit();
+        for (; version < SchemaUpdates.Length; version++)
+        {
+            using var transaction = _connection.BeginTransaction();
+            Execute($"{SchemaUpdates[version]} PRAGMA user_version = {version + 1};");
+            transaction.Commit();
+        }
     }
 
     // Table and column names are constants in this class, never user input.

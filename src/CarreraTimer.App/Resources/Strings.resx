@@ -11,7 +11,7 @@
   <data name="Tracks" xml:space="preserve"><value>Tracks</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
-  <data name="FullScreen" xml:space="preserve"><value>Full screen (F11)</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>Full screen</value></data>
   <data name="Track" xml:space="preserve"><value>Track</value></data>
   <data name="Mode" xml:space="preserve"><value>Mode</value></data>
   <data name="SessionMode_Training" xml:space="preserve"><value>Training</value></data>
@@ -49,7 +49,7 @@
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="ScaleSpeed" xml:space="preserve"><value>Show scale speed instead of real speed</value></data>
   <data name="SimulateTrack" xml:space="preserve"><value>Use a simulated track</value></data>
-  <data name="SimulateTrackHint" xml:space="preserve"><value>For trying out the app without a track. Laps are not saved as records.</value></data>
+  <data name="SimulateTrackHint" xml:space="preserve"><value>For trying out the app without a track. Its records are kept separately.</value></data>
   <data name="ControllerColors" xml:space="preserve"><value>Controller colors</value></data>
   <data name="ControllerNumber" xml:space="preserve"><value>Controller {0}</value></data>
   <data name="Color_Red" xml:space="preserve"><value>Red</value></data>
@@ -96,7 +96,6 @@
   <data name="Error_ColorsNotUnique" xml:space="preserve"><value>Each controller needs a different color.</value></data>
   <data name="Error_NoTrack" xml:space="preserve"><value>Create a track first and select it.</value></data>
   <data name="Error_NoParticipants" xml:space="preserve"><value>Add at least one player.</value></data>
-  <data name="Error_NoCar" xml:space="preserve"><value>Select a car for each player.</value></data>
   <data name="Error_NoColor" xml:space="preserve"><value>Select a controller for each player.</value></data>
   <data name="Error_SameColor" xml:space="preserve"><value>Two players cannot use the same controller.</value></data>
   <data name="Error_SameCar" xml:space="preserve"><value>Two players cannot use the same car.</value></data>
@@ -105,6 +104,14 @@
   <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong: {0}</value></data>
   <data name="Confirm_Delete" xml:space="preserve"><value>Delete "{0}"?</value></data>
   <data name="Confirm_DeleteTrack" xml:space="preserve"><value>Delete "{0}" and all its records?</value></data>
-  <data name="Confirm_Leave" xml:space="preserve"><value>The session is still running. End it?</value></data>
-  <data name="SetupHint" xml:space="preserve"><value>Create your tracks, cars and players first. Then add the players here.</value></data>
+  <data name="SetupHint" xml:space="preserve"><value>Create a track and players first. Then add the players here. Cars are optional.</value></data>
+  <data name="DefaultCar" xml:space="preserve"><value>Default car</value></data>
+  <data name="SimulatedRecordsHint" xml:space="preserve"><value>Records of the simulated track</value></data>
+  <data name="DeleteRecord" xml:space="preserve"><value>Delete selected record</value></data>
+  <data name="DeleteAllRecords" xml:space="preserve"><value>Delete all records of this track</value></data>
+  <data name="Confirm_DeleteRecord" xml:space="preserve"><value>Delete the lap {0} of {1} with {2}? The next best lap takes its place.</value></data>
+  <data name="Confirm_DeleteAllRecords" xml:space="preserve"><value>Delete all laps and records of "{0}"? This cannot be undone.</value></data>
+  <data name="Confirm_DeleteAllSimulatedRecords" xml:space="preserve"><value>Delete all simulated laps and records of "{0}"? This cannot be undone.</value></data>
+  <data name="Key_Ctrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="Key_Shift" xml:space="preserve"><value>Shift</value></data>
 </root>

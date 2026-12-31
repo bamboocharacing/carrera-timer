@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run app",
+      "detail": "Start the desktop app",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "src/CarreraTimer.App"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "panel": "dedicated", "clear": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run app (simulated)",
+      "detail": "Start the desktop app with the simulated track",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "src/CarreraTimer.App", "--", "--simulate"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "panel": "dedicated", "clear": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run track logger",
+      "detail": "Start the console tool",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "src/CarreraTimer.TrackLogger"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "panel": "dedicated", "clear": true, "focus": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run track logger (simulated)",
+      "detail": "Start the console tool with the simulated track",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "src/CarreraTimer.TrackLogger", "--", "--simulate"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "panel": "dedicated", "clear": true, "focus": true },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ namespace CarreraTimer.App.Services;
 public sealed class AppServices : IAsyncDisposable
 {
     private const string LanguageKey = "Language";
+    private const string LastPlayersKey = "LastPlayerIds";
     private const string LastTrackKey = "LastTrackId";
     private const string ScaleSpeedKey = "ScaleSpeed";
     private const string SimulateTrackKey = "SimulateTrack";
@@ -16,11 +17,12 @@ public sealed class AppServices : IAsyncDisposable
     // Read by the connection thread.
     private volatile bool _simulateTrack;
 
-    public AppServices(string dataFolder)
+    /// <param name="simulateTrack">Uses the simulated track regardless of the saved setting.</param>
+    public AppServices(string dataFolder, bool simulateTrack)
     {
         Directory.CreateDirectory(dataFolder);
         Database = new Database(Path.Combine(dataFolder, "CarreraTimer.db"));
-        _simulateTrack = Database.GetSetting(SimulateTrackKey) == bool.TrueString;
+        _simulateTrack = simulateTrack || Database.GetSetting(SimulateTrackKey) == bool.TrueString;
         Connection = new TrackConnection(ConnectAsync, TimeProvider.System);
     }
 
@@ -40,6 +42,14 @@ public sealed class AppServices : IAsyncDisposable
     {
         get => long.TryParse(Database.GetSetting(LastTrackKey), out var id) ? id : null;
         set => Database.SaveSetting(LastTrackKey, value.ToString()!);
+    }
+
+    /// <summary>Ids of the players on the session page, in their order.</summary>
+    public IReadOnlyList<long> LastPlayerIds
+    {
+        get => [.. (Database.GetSetting(LastPlayersKey) ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries).Select(long.Parse)];
+        set => Database.SaveSetting(LastPlayersKey, string.Join(',', value));
     }
 
     public bool ScaleSpeed
