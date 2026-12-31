@@ -1,10 +1,15 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/CarreraTimer.App/CarreraTimer.App.csproj" />
     <Project Path="src/CarreraTimer.Bluetooth/CarreraTimer.Bluetooth.csproj" />
     <Project Path="src/CarreraTimer.ControlUnit/CarreraTimer.ControlUnit.csproj" />
+    <Project Path="src/CarreraTimer.Racing/CarreraTimer.Racing.csproj" />
+    <Project Path="src/CarreraTimer.Storage/CarreraTimer.Storage.csproj" />
     <Project Path="src/CarreraTimer.TrackLogger/CarreraTimer.TrackLogger.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CarreraTimer.ControlUnit.Tests/CarreraTimer.ControlUnit.Tests.csproj" />
+    <Project Path="tests/CarreraTimer.Racing.Tests/CarreraTimer.Racing.Tests.csproj" />
+    <Project Path="tests/CarreraTimer.Storage.Tests/CarreraTimer.Storage.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Records" xml:space="preserve"><value>Records</value></data>
+  <data name="Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Cars" xml:space="preserve"><value>Cars</value></data>
+  <data name="Tracks" xml:space="preserve"><value>Tracks</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>Full screen (F11)</value></data>
+  <data name="Track" xml:space="preserve"><value>Track</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="SessionMode_Training" xml:space="preserve"><value>Training</value></data>
+  <data name="SessionMode_Qualification" xml:space="preserve"><value>Qualification</value></data>
+  <data name="SessionMode_Race" xml:space="preserve"><value>Race</value></data>
+  <data name="SessionState_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="SessionState_Starting" xml:space="preserve"><value>Waiting for the start</value></data>
+  <data name="SessionState_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="SessionState_Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="SessionState_Finishing" xml:space="preserve"><value>Last lap</value></data>
+  <data name="SessionState_Finished" xml:space="preserve"><value>Finished</value></data>
+  <data name="TimeLimit" xml:space="preserve"><value>Time limit in minutes</value></data>
+  <data name="UseTimeLimit" xml:space="preserve"><value>Use a time limit</value></data>
+  <data name="Laps" xml:space="preserve"><value>Laps</value></data>
+  <data name="UseQualifyingOrder" xml:space="preserve"><value>Start in qualification order</value></data>
+  <data name="Participants" xml:space="preserve"><value>Participants</value></data>
+  <data name="AddPlayer" xml:space="preserve"><value>Add player</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Car" xml:space="preserve"><value>Car</value></data>
+  <data name="Controller" xml:space="preserve"><value>Controller</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Brake" xml:space="preserve"><value>Brake</value></data>
+  <data name="Fuel" xml:space="preserve"><value>Fuel</value></data>
+  <data name="OpenTiming" xml:space="preserve"><value>Go to timing</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="ShortName" xml:space="preserve"><value>Short name</value></data>
+  <data name="Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="TrackLength" xml:space="preserve"><value>Length in meters</value></data>
+  <data name="CheckLane1" xml:space="preserve"><value>Check Lane 1: distance from the finish line in meters (optional)</value></data>
+  <data name="CheckLane2" xml:space="preserve"><value>Check Lane 2: distance from the finish line in meters (optional)</value></data>
+  <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="ScaleSpeed" xml:space="preserve"><value>Show scale speed instead of real speed</value></data>
+  <data name="SimulateTrack" xml:space="preserve"><value>Use a simulated track</value></data>
+  <data name="SimulateTrackHint" xml:space="preserve"><value>For trying out the app without a track. Laps are not saved as records.</value></data>
+  <data name="ControllerColors" xml:space="preserve"><value>Controller colors</value></data>
+  <data name="ControllerNumber" xml:space="preserve"><value>Controller {0}</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Color_White" xml:space="preserve"><value>White</value></data>
+  <data name="Color_Black" xml:space="preserve"><value>Black</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Color_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Color_Gray" xml:space="preserve"><value>Gray</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="End" xml:space="preserve"><value>End session</value></data>
+  <data name="Again" xml:space="preserve"><value>Run again</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="LastLap" xml:space="preserve"><value>Last lap</value></data>
+  <data name="BestLap" xml:space="preserve"><value>Best lap</value></data>
+  <data name="PreviousLaps" xml:space="preserve"><value>Previous laps</value></data>
+  <data name="Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="AverageSpeed" xml:space="preserve"><value>Ø km/h</value></data>
+  <data name="PitStops" xml:space="preserve"><value>Pit stops</value></data>
+  <data name="InPit" xml:space="preserve"><value>PIT</value></data>
+  <data name="Standings" xml:space="preserve"><value>Standings</value></data>
+  <data name="TrackRecord" xml:space="preserve"><value>Track record</value></data>
+  <data name="LapOf" xml:space="preserve"><value>Lap {0} of {1}</value></data>
+  <data name="NewTrackRecord" xml:space="preserve"><value>New track record: {0}, {1}</value></data>
+  <data name="NewPersonalBest" xml:space="preserve"><value>New personal best: {0}, {1}</value></data>
+  <data name="Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="NoRecords" xml:space="preserve"><value>No records for this track yet.</value></data>
+  <data name="Connection_Connected" xml:space="preserve"><value>Track connected</value></data>
+  <data name="Connection_Searching" xml:space="preserve"><value>Looking for the track</value></data>
+  <data name="Connection_Simulated" xml:space="preserve"><value>Simulated track</value></data>
+  <data name="Error_NotConnected" xml:space="preserve"><value>The track is not connected.</value></data>
+  <data name="Error_NoAnswer" xml:space="preserve"><value>The Control Unit does not answer.</value></data>
+  <data name="Error_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="Error_ShortNameRequired" xml:space="preserve"><value>Enter a short name with up to 4 characters.</value></data>
+  <data name="Error_TrackLength" xml:space="preserve"><value>Enter a length greater than 0.</value></data>
+  <data name="Error_CheckLanes" xml:space="preserve"><value>Check Lanes must be on the track and in driving order. Fill in Check Lane 1 first.</value></data>
+  <data name="Error_ColorsNotUnique" xml:space="preserve"><value>Each controller needs a different color.</value></data>
+  <data name="Error_NoTrack" xml:space="preserve"><value>Create a track first and select it.</value></data>
+  <data name="Error_NoParticipants" xml:space="preserve"><value>Add at least one player.</value></data>
+  <data name="Error_NoCar" xml:space="preserve"><value>Select a car for each player.</value></data>
+  <data name="Error_NoColor" xml:space="preserve"><value>Select a controller for each player.</value></data>
+  <data name="Error_SameColor" xml:space="preserve"><value>Two players cannot use the same controller.</value></data>
+  <data name="Error_SameCar" xml:space="preserve"><value>Two players cannot use the same car.</value></data>
+  <data name="Error_TimeLimit" xml:space="preserve"><value>Enter a time limit from 1 to 999 minutes.</value></data>
+  <data name="Error_LapCount" xml:space="preserve"><value>Enter 1 to 999 laps.</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong: {0}</value></data>
+  <data name="Confirm_Delete" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="Confirm_DeleteTrack" xml:space="preserve"><value>Delete "{0}" and all its records?</value></data>
+  <data name="Confirm_Leave" xml:space="preserve"><value>The session is still running. End it?</value></data>
+  <data name="SetupHint" xml:space="preserve"><value>Create your tracks, cars and players first. Then add the players here.</value></data>
+</root>

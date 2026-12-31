@@ -71,5 +71,23 @@ public class FrameCodecTests
         Assert.Equal(Bytes("05321;"), FrameCodec.EncodeVersion("5321"));
     }
 
+    [Fact]
+    public void EncodesCommands()
+    {
+        Assert.Equal(Bytes("T22"), FrameCodec.EncodeButtonPress(ControlUnitButton.StartEnter));
+        Assert.Equal(Bytes("=101"), FrameCodec.EncodeTimerReset());
+        Assert.Equal(Bytes("J00?21"), FrameCodec.EncodeSpeed(0, 15));
+        Assert.Equal(Bytes("J1082;"), FrameCodec.EncodeBrake(0, 8));
+        Assert.Equal(Bytes("J22?25"), FrameCodec.EncodeFuel(1, 15));
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(8, 0)]
+    [InlineData(0, -1)]
+    [InlineData(0, 16)]
+    public void RejectsSettingsOutOfRange(int address, int value) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => FrameCodec.EncodeSpeed(address, value));
+
     private static byte[] Bytes(string text) => Encoding.ASCII.GetBytes(text);
 }

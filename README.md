@@ -2,7 +2,7 @@
 
 Carrera Timer is a Windows application that connects to a Carrera digital racetrack through Carrera AppConnect and displays timing information on screen. It saves lap records for each configured track. Up to 6 players are supported. Speed, brake and fuel can be set for each player individually. Players, cars and their settings are persisted.
 
-**Status:** early development. The requirements are agreed, and the first tool, the [track logger](#track-logger), is available.
+**Status:** first version. All pages work with the simulated track. The connection to a real track has not been tested yet.
 
 ## Race Modes
 Three modes are supported:
@@ -22,7 +22,8 @@ Three modes are supported:
 
 ### Race
 - The number of laps must be configured.
-- Lap 1 starts at the green light.
+- Lap 1 starts at the green light. Cars line up behind the finish line, so the first crossing does not complete a lap.
+- The Control Unit does not report the time of the green light. The app estimates it, so lap 1 is slightly less exact and never counts as a record.
 - When the leader completes the configured laps, the race ends. All other players finish their current lap and are then classified.
 - The qualification result can optionally be used as the displayed starting order.
 
@@ -75,9 +76,9 @@ A separate group lists the players in order:
 - A player selects a car for each session. The last used car is preselected.
 
 ## Lap Records
-- The app stores the fastest lap for each track and each player's best lap for each track.
+- For each track, the app stores the best lap of each player with each car. The fastest one is the track record.
 - Each record includes the player, car, date and mode.
-- Laps from all three modes count.
+- Laps from all three modes count, except lap 1 of a race and laps on the simulated track.
 
 ## Languages
 - Multiple languages are supported, and the language can be changed in the settings.
@@ -105,6 +106,25 @@ Open questions about the hardware are listed in [Carrera Control Unit](docs/cont
 - C# on .NET 10 with WPF, for Windows
 - SQLite for storage
 - A simulated track for development and testing without hardware
+
+## Running the App
+The .NET 10 SDK is required. Run this command in the repository folder:
+```
+dotnet run --project src/CarreraTimer.App
+```
+1. Create at least one track, car and player.
+2. Without a track, turn on **Use a simulated track** in the settings.
+3. On the **Session** page, choose the track and mode, add the players and select **Go to timing**.
+4. Select **Start**. In a race, this also runs the start lights.
+
+Press F11 to switch between full screen and window. To use a TV, leave full screen, move the window to the TV and press F11 again.
+
+The data is stored in `%LOCALAPPDATA%\CarreraTimer`. Add `-- --data <folder>` to the command to use another folder.
+
+### Not Included Yet
+- Import from a track builder
+- False start detection
+- Controlling the lap counter or Position Tower from the app
 
 ## Track Logger
 The track logger is a console tool that records what a real Control Unit sends. It only sends version and poll requests, so it never changes car settings or starts a race.

@@ -15,7 +15,22 @@ public sealed class ControlUnitClient(IControlUnitTransport transport)
     public event Action<byte[]>? UnexpectedFrame;
 
     public async Task<string> GetVersionAsync(CancellationToken cancellationToken) =>
-        FrameCodec.DecodeVersion(await RequestAsync(FrameCodec.VersionCommand, cancellationToken));
+        FrameCodec.DecodeVersion(await RequestAsync([FrameCodec.VersionCommand], cancellationToken));
+
+    public Task PressAsync(ControlUnitButton button, CancellationToken cancellationToken) =>
+        RequestAsync(FrameCodec.EncodeButtonPress(button), cancellationToken);
+
+    public Task ResetTimerAsync(CancellationToken cancellationToken) =>
+        RequestAsync(FrameCodec.EncodeTimerReset(), cancellationToken);
+
+    public Task SetSpeedAsync(int address, int value, CancellationToken cancellationToken) =>
+        RequestAsync(FrameCodec.EncodeSpeed(address, value), cancellationToken);
+
+    public Task SetBrakeAsync(int address, int value, CancellationToken cancellationToken) =>
+        RequestAsync(FrameCodec.EncodeBrake(address, value), cancellationToken);
+
+    public Task SetFuelAsync(int address, int value, CancellationToken cancellationToken) =>
+        RequestAsync(FrameCodec.EncodeFuel(address, value), cancellationToken);
 
     /// <summary>Returns the next timer event, or the current status if no event is waiting.</summary>
     /// <exception cref="TimeoutException">The Control Unit did not answer in time.</exception>
@@ -27,7 +42,7 @@ public sealed class ControlUnitClient(IControlUnitTransport transport)
             Sort(FrameCodec.NormalizeNotification(data));
 
         if (!_waitingPollResponses.TryDequeue(out var frame))
-            frame = await RequestAsync(FrameCodec.PollCommand, cancellationToken);
+            frame = await RequestAsync([FrameCodec.PollCommand], cancellationToken);
 
         var message = FrameCodec.DecodePollResponse(frame);
         return new ReceivedMessage(message, frame, IsRepeat(message));
@@ -43,17 +58,17 @@ public sealed class ControlUnitClient(IControlUnitTransport transport)
         return isRepeat;
     }
 
-    private async Task<byte[]> RequestAsync(byte command, CancellationToken cancellationToken)
+    private async Task<byte[]> RequestAsync(byte[] request, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(ResponseTimeout);
         try
         {
-            await transport.SendAsync([command], timeout.Token);
+            await transport.SendAsync(request, timeout.Token);
             while (true)
             {
                 var frame = FrameCodec.NormalizeNotification(await transport.ReceiveAsync(timeout.Token));
-                if (frame.Length > 0 && frame[0] == command)
+                if (frame.Length > 0 && frame[0] == request[0])
                     return frame;
                 Sort(frame);
             }

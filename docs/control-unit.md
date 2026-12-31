@@ -111,7 +111,13 @@ In the carreralib example, pressing START changes the value from 0 to 1, and pre
 | 7 | Pace car |
 
 ## Commands
-The app does not send any of these yet. The examples were calculated from the carreralib encoding.
+The app uses START/ENTER, timer reset, speed, brake and fuel. It does not use the others. The examples were calculated from the carreralib encoding.
+
+The app expects this behavior, which has not been checked on real hardware:
+- Pressing START with the lights off turns on all lights (value 1) and stops the cars. Pressing it again starts the countdown.
+- The countdown shows values from 2 to 6. The change to 0 or 7 is the green light.
+- Pressing START while the cars are driving pauses the race.
+- The answer to a command starts with the letter of the command.
 
 ### Control commands
 

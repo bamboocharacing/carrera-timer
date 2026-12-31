@@ -84,6 +84,31 @@ public static class FrameCodec
             Extra: extended ? [Nibble(frame, 15), Nibble(frame, 16)] : []);
     }
 
+    public static byte[] EncodeButtonPress(ControlUnitButton button) => AppendChecksum([(byte)'T', Character((int)button)]);
+
+    public static byte[] EncodeTimerReset() => AppendChecksum([(byte)'=', Character(1), Character(0)]);
+
+    public static byte[] EncodeSpeed(int address, int value) => EncodeSetting(0, address, value);
+
+    public static byte[] EncodeBrake(int address, int value) => EncodeSetting(1, address, value);
+
+    public static byte[] EncodeFuel(int address, int value) => EncodeSetting(2, address, value);
+
+    private static byte[] EncodeSetting(int word, int address, int value)
+    {
+        const int Repeat = 2;
+        ArgumentOutOfRangeException.ThrowIfNegative(address);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(address, 7);
+        ArgumentOutOfRangeException.ThrowIfNegative(value);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 15);
+
+        var frame = new List<byte> { (byte)'J' };
+        AppendByte(frame, word | (address << 5));
+        frame.Add(Character(value));
+        frame.Add(Character(Repeat));
+        return AppendChecksum(frame);
+    }
+
     internal static byte[] EncodeVersion(string version) =>
         AppendChecksum([VersionCommand, .. Encoding.ASCII.GetBytes(version)]);
 

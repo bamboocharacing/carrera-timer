@@ -1,0 +1,250 @@
+<UserControl x:Class="CarreraTimer.App.Views.TimingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CarreraTimer.App.Localization">
+    <UserControl.Resources>
+        <Style x:Key="ColumnTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Difference" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFaster}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource FasterBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSlower}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource SlowerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="Padding" Value="32,12" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Designed for 1920 x 1080 and scaled to the screen. -->
+    <Viewbox>
+        <Grid Width="1920" Height="1080" TextElement.FontFamily="Segoe UI">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="120" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="100" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="32,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="36" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding StateText}" FontSize="24" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ClockText}" FontSize="54" FontWeight="Bold" HorizontalAlignment="Center" />
+                    <ItemsControl ItemsSource="{Binding Lights}" HorizontalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Ellipse x:Name="Light" Width="26" Height="26" Margin="6,0" Fill="{StaticResource LineBrush}" />
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding}" Value="True">
+                                        <Setter TargetName="Light" Property="Fill" Value="#FF2D20" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="{l:Loc TrackRecord}" FontSize="22" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding TrackRecordText}" FontSize="34" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="32,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="400" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel Margin="0,0,24,0" Grid.IsSharedSizeScope="True">
+                    <Grid DockPanel.Dock="Top" Height="44">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="270" />
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition SharedSizeGroup="Sections" Width="Auto" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="200" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="1" Text="{l:Loc Player}" Style="{StaticResource ColumnTitle}" />
+                        <TextBlock Grid.Column="2" Text="{l:Loc Laps}" Style="{StaticResource ColumnTitle}" />
+                        <TextBlock Grid.Column="3" Text="{l:Loc LastLap}" Style="{StaticResource ColumnTitle}" />
+                        <TextBlock Grid.Column="4" Text="{l:Loc BestLap}" Style="{StaticResource ColumnTitle}" />
+                        <TextBlock Grid.Column="5" Text="{l:Loc PreviousLaps}" Style="{StaticResource ColumnTitle}" FontSize="18" />
+                        <TextBlock Grid.Column="6" Text="{l:Loc Sections}" Style="{StaticResource ColumnTitle}"
+                                   Visibility="{Binding HasSections, Converter={StaticResource Visible}}" />
+                        <TextBlock Grid.Column="7" Text="{l:Loc AverageSpeed}" Style="{StaticResource ColumnTitle}" />
+                        <TextBlock Grid.Column="8" Text="{l:Loc Fuel}" Style="{StaticResource ColumnTitle}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="1"
+                                             Rows="{Binding DataContext.RowSlots, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource CardBrush}" CornerRadius="10" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="270" />
+                                            <ColumnDefinition Width="190" />
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition SharedSizeGroup="Sections" Width="Auto" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="16" HorizontalAlignment="Left" CornerRadius="10,0,0,10"
+                                                BorderBrush="{StaticResource MutedBrush}" BorderThickness="1"
+                                                Background="{Binding Entry.Color, Converter={StaticResource ControllerBrush}}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Entry.Player.ShortName}" FontSize="48" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Entry.Car.Name}" FontSize="20" Foreground="{StaticResource MutedBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Laps}" FontSize="44" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding LastLap}" FontSize="62" FontWeight="Bold" LineHeight="66"
+                                                       LineStackingStrategy="BlockLineHeight" />
+                                            <TextBlock DataContext="{Binding LapDifference}" Text="{Binding Text}" FontSize="32" FontWeight="SemiBold"
+                                                       Style="{StaticResource Difference}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="4" Text="{Binding BestLap}" FontSize="42" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="5" Text="{Binding PreviousLaps}" FontSize="26" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                        <ItemsControl Grid.Column="6" ItemsSource="{Binding Sections}" VerticalAlignment="Center" Margin="0,0,20,0"
+                                                      Visibility="{Binding DataContext.HasSections, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" MinWidth="130">
+                                                        <TextBlock Text="{Binding Number, StringFormat=S{0}}" FontSize="26" Width="40"
+                                                                   Foreground="{StaticResource MutedBrush}" />
+                                                        <TextBlock DataContext="{Binding Difference}" Text="{Binding Text}" FontSize="26" FontWeight="SemiBold"
+                                                                   Style="{StaticResource Difference}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Grid.Column="7" Text="{Binding AverageSpeed}" FontSize="34" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="8" VerticalAlignment="Center" Margin="0,0,20,0">
+                                            <Grid Height="30" Visibility="{Binding HasFuel, Converter={StaticResource Visible}}">
+                                                <ProgressBar x:Name="FuelBar" Maximum="15" Value="{Binding Fuel, Mode=OneWay}" Height="30"
+                                                             AutomationProperties.Name="{l:Loc Fuel}">
+                                                    <ProgressBar.Template>
+                                                        <ControlTemplate TargetType="ProgressBar">
+                                                            <Border Background="{StaticResource LineBrush}" CornerRadius="6">
+                                                                <Grid x:Name="PART_Track">
+                                                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="6"
+                                                                            Background="{TemplateBinding Foreground}" />
+                                                                </Grid>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </ProgressBar.Template>
+                                                    <ProgressBar.Style>
+                                                        <Style TargetType="ProgressBar">
+                                                            <Setter Property="Foreground" Value="#2E9E5B" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFuelLow}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#D8433A" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ProgressBar.Style>
+                                                </ProgressBar>
+                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold"
+                                                           Text="{Binding Fuel, StringFormat={}{0} / 15}" />
+                                            </Grid>
+                                            <DockPanel Margin="0,8,0,0" LastChildFill="False">
+                                                <TextBlock FontSize="20" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center">
+                                                    <Run Text="{l:Loc PitStops}" /> <Run Text="{Binding PitStops, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                                                </TextBlock>
+                                                <Border DockPanel.Dock="Right" Background="{StaticResource WarningBrush}" CornerRadius="5" Padding="8,1"
+                                                        Visibility="{Binding IsInPit, Converter={StaticResource Visible}}">
+                                                    <TextBlock Text="{l:Loc InPit}" Foreground="Black" FontSize="20" FontWeight="Bold" />
+                                                </Border>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+
+                <DockPanel Grid.Column="1">
+                    <TextBlock DockPanel.Dock="Top" Height="44" Text="{l:Loc Standings}" FontSize="22" Padding="0,7,0,0"
+                               Foreground="{StaticResource MutedBrush}" />
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="20,8" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding Standings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Position}" FontSize="44" FontWeight="Bold" Width="52" />
+                                            <Border Width="12" CornerRadius="4" Margin="0,8,16,4" BorderThickness="1"
+                                                    BorderBrush="{StaticResource MutedBrush}"
+                                                    Background="{Binding Entry.Color, Converter={StaticResource ControllerBrush}}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="🏁" FontSize="28" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                       Visibility="{Binding IsFinished, Converter={StaticResource Visible}}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontSize="34" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Entry.Player.ShortName}" FontSize="38" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </DockPanel>
+            </Grid>
+
+            <DockPanel Grid.Row="2" Margin="32,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" FontSize="26" Padding="32,12" Margin="0,0,14,0"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    <Button Content="{l:Loc End}" Command="{Binding EndCommand}" Style="{StaticResource ActionButton}" />
+                    <Button Content="{l:Loc Again}" Command="{Binding AgainCommand}" Style="{StaticResource ActionButton}" />
+                    <Button Content="{l:Loc Back}" Command="{Binding BackCommand}" Style="{StaticResource ActionButton}" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{l:Loc Connection_Searching}" FontSize="26" VerticalAlignment="Center"
+                           Foreground="{StaticResource WarningBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Message}" FontSize="28" Margin="20,0" />
+            </DockPanel>
+        </Grid>
+    </Viewbox>
+</UserControl>
